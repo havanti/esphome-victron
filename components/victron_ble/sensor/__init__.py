@@ -1,4 +1,3 @@
-import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.components import sensor
 from esphome.const import (
@@ -40,7 +39,7 @@ CODEOWNERS = ["@havanti"]
 
 UNIT_AMPERE_HOURS = "Ah"
 
-VictronSensor = victron_ble_ns.class_("VictronSensor", sensor.Sensor, cg.Component)
+VictronSensor = victron_ble_ns.class_("VictronSensor", sensor.Sensor)
 
 VICTRON_SENSOR_TYPE = victron_ble_ns.namespace("VICTRON_SENSOR_TYPE")
 
@@ -122,7 +121,6 @@ CONF_SUPPORTED_TYPE = {
         CONF_UNIT_OF_MEASUREMENT: UNIT_AMPERE_HOURS,
         CONF_ICON: ICON_BATTERY,
         CONF_ACCURACY_DECIMALS: 1,
-        # device_class=???,
     },
     "DEVICE_STATE": {
         CONF_TYPE: VICTRON_SENSOR_TYPE.DEVICE_STATE,
@@ -424,5 +422,3 @@ async def to_code(config):
     var = await sensor.new_sensor(
         config, paren, CONF_SUPPORTED_TYPE[config[CONF_TYPE]][CONF_TYPE]
     )
-    # cg.add(var.set_type(CONF_SUPPORTED_TYPE[config[CONF_TYPE]][CONF_TYPE]))
-    # await cg.register_parented(var, config[CONF_VICTRON_BLE_ID])

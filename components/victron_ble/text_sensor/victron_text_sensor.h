@@ -69,7 +69,6 @@ class VictronTextSensor : public text_sensor::TextSensor, public Parented<Victro
     this->register_callback();
   }
 
-  void set_type(VICTRON_TEXT_SENSOR_TYPE val) { this->type_ = val; }
 
  protected:
   VICTRON_TEXT_SENSOR_TYPE type_;

@@ -270,7 +270,7 @@ enum class VICTRON_PRODUCT_ID : uint16_t {
   PHOENIX_INVERTER_SMART_IP43_CHARGER_12_50_3 = 0xA341,
   // Phoenix Smart IP43 Charger 24|25 (1+1)
   PHOENIX_INVERTER_SMART_IP43_CHARGER_24_50 = 0xA342,
-  // Phoenix Smart IP43 Charger 24|25 (3)s
+  // Phoenix Smart IP43 Charger 24|25 (3)
   PHOENIX_INVERTER_SMART_IP43_CHARGER_24_50_3 = 0xA343,
   // Phoenix Smart IP43 Charger 12|30 (1+1)
   PHOENIX_INVERTER_SMART_IP43_CHARGER_12_30 = 0xA344,
@@ -355,7 +355,7 @@ struct VICTRON_BLE_RECORD_TEST {  // NOLINT(readability-identifier-naming,altera
 // For the following devices: MPPT, Inverter, Charger
 // source:
 // - https://www.victronenergy.com/upload/documents/VE.Direct-Protocol-3.33.pdf
-// - https://github.com/victronenergy/venus-html5-app/blob/master/src/app/utils/constants.js
+// - https://github.com/victronenergy/venus-html5-app/blob/586507047da6ec676d01e5be94674f0260b28a6a/src/app/utils/constants.js
 // - https://github.com/victronenergy/gui-v2/blob/8397825725623a4d15086bef77f67c98aa94a780/src/enums.h#L332C6-L332C7
 enum class VE_REG_DEVICE_STATE : uint8_t {
   // Off / Not charging
@@ -966,8 +966,8 @@ class VictronBle : public esp32_ble_tracker::ESPBTDeviceListener, public Compone
 
 #define VICTRON_MESSAGE_STORAGE_CB(name, type) CallbackManager<void(const type *)> on_##name##_message_callback_{};
 
-  // Written from the BLE GATT/scan callback (parse_device), read from main loop update().
-  // std::atomic guarantees safe cross-task transitions.
+  // Written in parse_device, read in update(). ESPHome calls parse_device in the main
+  // loop, so both run there; std::atomic is kept as a safeguard against BLE-task delivery.
   std::atomic<bool> last_package_updated_{false};
 
   CallbackManager<void(const VictronBleData *)> on_message_callback_{};

@@ -223,7 +223,6 @@ class VictronSensor : public sensor::Sensor, public Parented<VictronBle> {
     this->type_ = val;
     this->register_callback();
   }
-  void set_type(VICTRON_SENSOR_TYPE val) { this->type_ = val; }
 
  protected:
   VICTRON_SENSOR_TYPE type_;

@@ -419,7 +419,7 @@ void VictronSensor::register_callback() {
             this->publish_state_(msg->data.solar_charger.load_current, msg->data.solar_charger.battery_voltage);
             break;
           default:
-            ESP_LOGW(TAG, "[%s] Device has no `load current` field.", this->parent_->address_str().c_str());
+            ESP_LOGW(TAG, "[%s] Device has no `load power` field.", this->parent_->address_str().c_str());
             this->publish_state(NAN);
             break;
         }

@@ -47,7 +47,7 @@ def final_validate_maximum_number_of_sensors_if_notify(
     max_number_of_sensors: int,
 ):
     def inherit_property(config):
-        # Check if `configuration` ist set
+        # Check if `configuration` is set
         if config[configuration]:
             # Count number of sensors
             count_sensors = 0
@@ -105,7 +105,6 @@ CONFIG_SCHEMA = cv.All(
                 unit_of_measurement=UNIT_AMPERE_HOURS,
                 icon=ICON_BATTERY,
                 accuracy_decimals=1,
-                # device_class=???,
                 state_class=STATE_CLASS_MEASUREMENT,
             ),
             cv.Optional(CONF_STARTER_BATTERY_VOLTAGE): sensor.sensor_schema(
@@ -138,7 +137,7 @@ CONFIG_SCHEMA = cv.All(
 )
 FINAL_VALIDATE_SCHEMA = cv.All(
     final_validate_maximum_number_of_sensors_if_notify(
-        "victron_ble", configuration=CONF_NOTIFY, max_number_of_sensors=7
+        "victron_ble_connect", configuration=CONF_NOTIFY, max_number_of_sensors=7
     )
 )
 

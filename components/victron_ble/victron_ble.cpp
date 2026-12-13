@@ -191,7 +191,7 @@ bool VictronBle::parse_device(const esp32_ble_tracker::ESPBTDevice &device) {
 
   const uint8_t *crypted_data = manu_data.data.data() + sizeof(VICTRON_BLE_RECORD_BASE);
   const uint8_t crypted_len = manu_data.data.size() - sizeof(VICTRON_BLE_RECORD_BASE);
-  ESP_LOGVV(TAG, "[%s] Cryted message: %s", this->address_str().c_str(),
+  ESP_LOGVV(TAG, "[%s] Encrypted message: %s", this->address_str().c_str(),
             format_hex_pretty(crypted_data, crypted_len).c_str());
 
   if (!this->is_record_type_supported_(victron_data->record_type, crypted_len)) {

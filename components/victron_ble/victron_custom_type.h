@@ -1,6 +1,6 @@
 #pragma once
 
-// Using `enum` instead of typedef` to allow using in `publish_state_` as parameter without overload error.
+// Using `enum` instead of `typedef` to allow using in `publish_state_` as parameter without overload error.
 
 // 0.001A, -4194 .. 4194 A
 enum vic_22bit_0_001 : int32_t;
@@ -33,7 +33,7 @@ enum vic_16bit_1 : int16_t;
 // 1 VA, 0 .. 65534 VA
 enum vic_16bit_1_positive : uint16_t;
 
-// 1 °C, 0 .. 655.34 K
+// 0.01 K, 0 .. 655.34 K
 enum vic_temperature_16bit : uint16_t;
 
 // 0.01 V, 0 .. 327.66 V
@@ -64,7 +64,7 @@ enum vic_9bit_0_1_positive : uint16_t;
 // 0x00 ( 0) when cell voltage < 2.61V
 // 0x01 ( 1) when cell voltage == 2.61V
 // 0x7D (125) when cell voltage == 3.85V
-// 0x7E (126) when cell voltage > 3.85
+// 0x7E (126) when cell voltage > 3.85V
 // 0x7F (127) when cell voltage is not available / unknown
 enum vic_cell_7bit_0_01 : uint16_t;
 

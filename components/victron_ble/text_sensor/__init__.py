@@ -1,4 +1,3 @@
-import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.components import text_sensor
 from esphome.const import CONF_TYPE
@@ -9,7 +8,7 @@ DEPENDENCIES = ["victron_ble"]
 CODEOWNERS = ["@havanti"]
 
 VictronTextSensor = victron_ble_ns.class_(
-    "VictronTextSensor", text_sensor.TextSensor, cg.Component
+    "VictronTextSensor", text_sensor.TextSensor
 )
 
 VICTRON_TEXT_SENSOR_TYPE = victron_ble_ns.namespace("VICTRON_TEXT_SENSOR_TYPE")
@@ -62,5 +61,3 @@ async def to_code(config):
     var = await text_sensor.new_text_sensor(
         config, paren, CONF_SUPPORTED_TYPE[config[CONF_TYPE]][CONF_TYPE]
     )
-    # await cg.register_parented(var, config[CONF_VICTRON_BLE_ID])
-    # cg.add(var.set_type(CONF_SUPPORTED_TYPE[config[CONF_TYPE]][CONF_TYPE]))

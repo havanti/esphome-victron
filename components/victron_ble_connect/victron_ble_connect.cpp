@@ -33,7 +33,7 @@ template<typename T> static T read_value_as(const uint8_t *value) {
  * - Auth happens if necessary
  * 3. ESP_GATTC_READ_CHAR_EVT -> first value & (if notify) `esp_ble_gattc_register_for_notify`
  * 4. ESP_GATTC_REG_FOR_NOTIFY_EVT
- * 5. ESP_GATTC_NOTIFY_EVT -> continous values
+ * 5. ESP_GATTC_NOTIFY_EVT -> continuous values
  * if notify: every 20 seconds a 30 second keep alive is sent.
  */
 
@@ -43,6 +43,7 @@ void VictronBleConnect::dump_config() {
   ESP_LOGCONFIG(TAG, "Victron ble connect");
   LOG_SENSOR("  ", "State of Charge", this->state_of_charge_);
   LOG_SENSOR("  ", "Voltage", this->voltage_);
+  LOG_SENSOR("  ", "Power", this->power_);
   LOG_SENSOR("  ", "Current", this->current_);
   LOG_SENSOR("  ", "Ah", this->ah_);
   LOG_SENSOR("  ", "Starter Battery Voltage", this->starter_battery_voltage_);

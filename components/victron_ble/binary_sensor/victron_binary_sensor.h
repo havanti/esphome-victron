@@ -120,7 +120,6 @@ class VictronBinarySensor : public binary_sensor::BinarySensor, public Parented<
     this->register_callback();
   }
 
-  void set_type(VICTRON_BINARY_SENSOR_TYPE val) { this->type_ = val; }
 
  protected:
   VICTRON_BINARY_SENSOR_TYPE type_;

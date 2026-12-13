@@ -17,10 +17,10 @@
 
 ## Schnellstart
 
-1. **ESP32 vorbereiten** → ein BLE-fähiges Board (z.B. [M5Stack Atom Lite](https://docs.m5stack.com/en/core/ATOM%20Lite)) im Empfangsbereich der Victron-Geräte
+1. **ESP32 vorbereiten** → ein BLE-fähiges Board (z.B. [M5Stack Atom Lite](https://docs.m5stack.com/en/core/Atom-Lite)) im Empfangsbereich der Victron-Geräte
 2. **Bind-Keys auslesen** → in der VictronConnect-App pro Gerät ([Anleitung unten](#bind-keys-auslesen))
 3. **YAML zusammenstellen** → siehe [Beispielkonfiguration](#beispielkonfiguration); MAC + Bind-Key über `!secret` einbinden
-4. **Flashen** → `esphome run victron.yaml`
+4. **Flashen** → `esphome run victron_ble.yaml`
 
 ---
 
@@ -32,7 +32,7 @@ Dieses Projekt ist ein Fork seiner Arbeit — die gesamte Protokollimplementieru
 das Decoding der einzelnen Gerätetypen und die ausführliche Dokumentation stammen von ihm.
 Ohne sein Engagement gäbe es nichts davon.
 
-Außerdem danke an Victron Energy für die [öffentliche Dokumentation des Advertising-Protokolls](https://community.victronenergy.com/questions/187303/victron-bluetooth-advertising-protocol.html).
+Außerdem danke an Victron Energy für die [öffentliche Dokumentation des Advertising-Protokolls](https://communityarchive.victronenergy.com/questions/187303/victron-bluetooth-advertising-protocol.html).
 
 ---
 
@@ -40,13 +40,13 @@ Außerdem danke an Victron Energy für die [öffentliche Dokumentation des Adver
 
 Der Fork ist bewusst minimal-invasiv und bleibt nahe am Original:
 
-- **ESP-IDF only** — Arduino-Framework wird abgewiesen (CLAUDE.md-Regel des Maintainers)
+- **ESP-IDF only** — Arduino-Framework wird abgewiesen
 - **C99-Integer-Typen** durchgehend (`uint8_t` statt `u_int8_t`) — kompiliert sauber unter ESP-IDF 5.x
 - **Bugfix BinarySensor**: `publish_state("")` in Default-Zweigen entfernt (löste fälschlich `true` aus)
-- **Bind-Keys = Secrets**: `.git/info/exclude` schützt lokale YAMLs mit Schlüsseln vor versehentlichen Commits
+- **Bind-Keys = Secrets**: MAC-Adressen und Bind-Keys nur über `!secret`, nie direkt in eine YAML schreiben
 
-Funktional unverändert gegenüber Upstream — alle Gerätetypen, Sensoren, Trigger und
-Automation-Hooks aus dem Original sind erhalten.
+Alle Gerätetypen, Sensoren, Trigger und Automation-Hooks aus dem Original sind erhalten,
+spätere Änderungen stehen im [CHANGELOG](CHANGELOG.md).
 
 ---
 
@@ -54,7 +54,7 @@ Automation-Hooks aus dem Original sind erhalten.
 
 | Familie | Gerätetypen |
 |---|---|
-| **Battery Monitor** | SmartShunt, BMV-700/702/712, Smart Battery Sense |
+| **Battery Monitor** | SmartShunt, BMV-700/702/712, Smart Battery Sense, DC Energy Meter |
 | **Solar Charger** | BlueSolar / SmartSolar MPPT (alle dokumentierten Modelle) |
 | **Inverter** | Phoenix Inverter, Inverter RS |
 | **DC/DC** | Orion XS, DC/DC Converter |
@@ -62,11 +62,11 @@ Automation-Hooks aus dem Original sind erhalten.
 | **Lithium / BMS** | SmartLithium, Lynx Smart BMS |
 | **Multi** | Multi RS |
 | **Schutz** | Smart Battery Protect |
-| **Bus** | VE.Bus, DC Energy Meter |
+| **Bus** | VE.Bus |
 
 > **Hinweis Blue Smart Charger:** Firmware ≥ v3.61, VictronConnect ≥ v6.10beta14 erforderlich.
-> Vollständige Modellliste: siehe [`components/victron_ble/victron_ble.h`](components/victron_ble/victron_ble.h)
-> (Enum `VICTRON_PRODUCT_ID`).
+> Welche Record-Typen dekodiert werden, steht in [`components/victron_ble/victron_ble.h`](components/victron_ble/victron_ble.h)
+> (Enum `VICTRON_BLE_RECORD_TYPE`).
 
 ---
 
@@ -97,10 +97,11 @@ In der [VictronConnect-App](https://www.victronenergy.com/support-and-downloads/
 > **Wichtig:** Solange das Gerät über VictronConnect verbunden ist, sendet es **keine**
 > Advertisements. Nach Auslesen der Daten App schließen / Verbindung trennen.
 
-> **Bind-Key falsch?** Bei `victron_ble:XXX incorrect bindkey` prüfen, ob exakt 32 Zeichen
-> kopiert wurden — die App bricht den Schlüssel manchmal in einer unsichtbaren zweiten
-> Zeile um. Über die Zwischenablage-Schaltfläche kopieren. Bei nur 31 Zeichen muss der
-> Bluetooth-PIN am Gerät zurückgesetzt werden.
+> **Bind-Key falsch?** Ein Schlüssel mit falscher Länge wird schon beim Kompilieren abgelehnt,
+> er muss exakt 32 Zeichen haben. Die App bricht den Schlüssel manchmal in einer unsichtbaren
+> zweiten Zeile um, deshalb über die Zwischenablage-Schaltfläche kopieren. Bei nur 31 Zeichen
+> muss der Bluetooth-PIN am Gerät zurückgesetzt werden. Passt der Schlüssel nicht zum Gerät,
+> erscheint erst mit `logger: level: VERBOSE` die Meldung `Incorrect Bindkey. Must start with XX`.
 
 ---
 
@@ -124,8 +125,8 @@ esp32_ble_tracker:
 
 victron_ble:
   - id: SmartShunt1
-    mac_address: !secret victron_smartshunt_mac
-    bindkey: !secret victron_smartshunt_bindkey
+    mac_address: !secret smart_shunt_mac_address
+    bindkey: !secret smart_shunt_encryption_key
 
 sensor:
   - platform: victron_ble
@@ -141,9 +142,44 @@ sensor:
 `secrets.yaml`:
 
 ```yaml
-victron_smartshunt_mac: "AA:BB:CC:DD:EE:FF"
-victron_smartshunt_bindkey: "0123456789abcdef0123456789abcdef"
+smart_shunt_mac_address: "AA:BB:CC:DD:EE:FF"
+smart_shunt_encryption_key: "0123456789abcdef0123456789abcdef"
 ```
+
+## Weitere Komponenten
+
+### `victron_ble_connect` — Werte per GATT-Verbindung
+
+Statt die Advertisements mitzulesen, baut `victron_ble_connect` eine Bluetooth-Verbindung zum
+Gerät auf und liest die Werte über GATT, ohne Bind-Key. Dazu muss in der VictronConnect-App unter
+*Product info* der **Bluetooth GATT service** eingeschaltet sein:
+
+<img src="img/VictronAppEnableGATT.png" width="200" alt="VictronConnect: Bluetooth GATT service aktivieren">
+
+```yaml
+ble_client:
+  - mac_address: !secret smart_shunt_mac_address
+    id: smart_shunt_gatt
+
+sensor:
+  - platform: victron_ble_connect
+    ble_client_id: smart_shunt_gatt
+    state_of_charge:
+      name: "SmartShunt SOC"
+    voltage:
+      name: "SmartShunt Voltage"
+    current:
+      name: "SmartShunt Current"
+```
+
+Verfügbar sind `state_of_charge`, `voltage`, `power`, `current`, `ah`, `starter_battery_voltage`,
+`remaining_time` sowie `val2` bis `val4`. Mit `notify: true` (Standard) schickt das Gerät Änderungen
+selbst, dann sind höchstens 7 Sensoren erlaubt. `update_interval` steht standardmäßig auf `2min`.
+
+### `victron_scanner` — MAC-Adresse finden
+
+`victron_scanner:` ohne weitere Optionen meldet im Log (Level INFO) jeden gefundenen
+SmartShunt 500A/50mV mit Namen und MAC-Adresse. Andere Modelle erkennt der Scanner nicht.
 
 ---
 
@@ -160,9 +196,10 @@ victron_smartshunt_bindkey: "0123456789abcdef0123456789abcdef"
 
 ### Welche Sensoren sind für mein Gerät verfügbar?
 
-Jedes Victron-Gerät sendet genau einen Record-Typ. Die unterstützten `type:`-Werte
-pro Record sind in [`components/victron_ble/sensor/__init__.py`](components/victron_ble/sensor/__init__.py)
-definiert. Anhaltspunkt: was die VictronConnect-App auf der Übersichtsseite (vor dem
+Jedes Victron-Gerät sendet genau einen Record-Typ. Die möglichen `type:`-Werte stehen in
+[`sensor/__init__.py`](components/victron_ble/sensor/__init__.py),
+[`binary_sensor/__init__.py`](components/victron_ble/binary_sensor/__init__.py) und
+[`text_sensor/__init__.py`](components/victron_ble/text_sensor/__init__.py). Anhaltspunkt: was die VictronConnect-App auf der Übersichtsseite (vor dem
 Verbinden) zeigt, kommt auch im Advertisement.
 
 ### Wie begrenze ich die Update-Rate?
@@ -179,13 +216,13 @@ ESPHome-Standard-Filter:
     - timeout: 120s
 ```
 
-Siehe [ESPHome Sensor Filters](https://esphome.io/components/sensor/index.html#sensor-filters).
+Siehe [ESPHome Sensor Filters](https://esphome.io/components/sensor/#sensor-filters).
 
 ### Warum kommen keine Daten?
 
-- VictronConnect-App muss vom Gerät getrennt sein (App schickt sonst keine Advertisements)
+- VictronConnect-App muss vom Gerät getrennt sein (das Gerät schickt sonst keine Advertisements)
 - Bind-Key exakt 32 Zeichen?
-- ESP32 in Reichweite (RSSI in Logs prüfen, `logger: level: DEBUG`)
+- ESP32 in Reichweite? Mit `logger: level: DEBUG` erscheint pro Nachricht `Received … message`
 - `esp32_ble_tracker` aktiviert?
 
 ### Geht das auch über MQTT statt der Home-Assistant-API?

@@ -15,7 +15,7 @@ namespace victron_ble_connect {
 static const esp32_ble_tracker::ESPBTUUID SERVICE_UUID =
     esp32_ble_tracker::ESPBTUUID::from_raw("65970000-4bda-4c1e-af4b-551c4cf74769");
 // A keep alive is required. Without that, the device will automatically disconnect after one minute.
-// Keep-alive: uint16 - 0,001s - 0xFFFF
+// Keep-alive: uint16 - 0.001 s - 0xFFFF
 static const esp32_ble_tracker::ESPBTUUID CHARACTERISTIC_UUID_KEEP_ALIVE =
     esp32_ble_tracker::ESPBTUUID::from_raw("6597FFFF-4BDA-4C1E-AF4B-551C4CF74769");
 // State of Charge: uint16 - 0.01% - 0xFFFF
@@ -76,11 +76,10 @@ class VictronBleConnect : public PollingComponent, public ble_client::BLEClientN
   void set_val4(sensor::Sensor *val) { this->val4_ = val; }
   void set_remaining_time(sensor::Sensor *val) { this->remaining_time_ = val; }
 
-// Per-characteristic storage: members written from the BLE GATT task
-// (gattc_event_handler / read_value_) and read from the main loop
-// (update_sensors_, called from update()). std::atomic guarantees safe
-// cross-task transitions for the typed value, the "value is set" flag,
-// and the "read requested" flag.
+// Per-characteristic storage: written in gattc_event_handler / read_value_ and
+// read in update_sensors_ (called from update()). ESPHome dispatches GATT events
+// in the main loop, so all accesses happen there; std::atomic is kept as a
+// safeguard in case events are ever delivered from the BLE task again.
 #define BLE_DATA_STORAGE(name, type) \
   sensor::Sensor *name{nullptr}; \
   std::atomic<uint16_t> handle_##name{0}; \
