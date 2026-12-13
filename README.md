@@ -1,26 +1,33 @@
+> [!TIP]
+> ### ☕ Unterstützung
+> Wem die Weiterpflege dieses Forks hilft (Fixes, ESPHome-Updates, Doku und Support laufen in meiner Freizeit), der darf mir gern einen Kaffee ausgeben:
+> **[paypal.me/rzaenger](https://paypal.me/rzaenger)** (kein Muss, ein Stern ⭐ freut genauso).
+
 <div align="center">
 
 # ESPHOME-VICTRON
 
+**Why guess battery when ESP32 read Victron for you?**
+
 [![Stars](https://img.shields.io/github/stars/havanti/esphome-victron?style=flat-square&color=yellow)](https://github.com/havanti/esphome-victron) [![ESPHome](https://img.shields.io/badge/ESPHome-%E2%89%A52026.11.3-blue?style=flat-square)](https://esphome.io) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](LICENSE)
 
-[Geräte](#unterstützte-geräte) • [Schnellstart](#schnellstart) • [Bind-Keys](#bind-keys-auslesen) • [Beispiel](#beispielkonfiguration) • [FAQ](#faq)
+[Geräte](#unterstützte-geräte) • [Schnellstart](#schnellstart) • [Bind-Keys](#bind-keys-auslesen) • [Beispiel](#beispielkonfiguration) • [GATT & Scanner](#weitere-komponenten) • [MQTT](#geht-das-auch-über-mqtt-statt-der-home-assistant-api) • [FAQ](#faq) • [Changelog](CHANGELOG.md)
 
 🇩🇪 Deutsch | [🇬🇧 English](README.en.md)
 
 </div>
 
-> **Hinweis:** Dieses Repository steht in keiner Verbindung zu Victron Energy und ist
-> nicht offiziell genehmigt. Nutzung auf eigene Gefahr.
-
----
+> [!IMPORTANT]
+> **Neu:** Läuft auch über MQTT statt der Home Assistant API. [So geht's](#geht-das-auch-über-mqtt-statt-der-home-assistant-api)
 
 ## Schnellstart
 
 1. **ESP32 vorbereiten** → ein BLE-fähiges Board (z.B. [M5Stack Atom Lite](https://docs.m5stack.com/en/core/Atom-Lite)) im Empfangsbereich der Victron-Geräte
 2. **Bind-Keys auslesen** → in der VictronConnect-App pro Gerät ([Anleitung unten](#bind-keys-auslesen))
-3. **YAML zusammenstellen** → siehe [Beispielkonfiguration](#beispielkonfiguration); MAC + Bind-Key über `!secret` einbinden
-4. **Flashen** → `esphome run victron_ble.yaml`
+3. **YAML zusammenstellen** → vom [Minimalbeispiel](#beispielkonfiguration) ausgehen; MAC + Bind-Key über `!secret` einbinden
+4. **Flashen** → `esphome run <deine-config>.yaml`
+
+Probleme bei der Inbetriebnahme? → [Warum kommen keine Daten?](#warum-kommen-keine-daten)
 
 ---
 
@@ -65,8 +72,9 @@ spätere Änderungen stehen im [CHANGELOG](CHANGELOG.md).
 | **Bus** | VE.Bus |
 
 > **Hinweis Blue Smart Charger:** Firmware ≥ v3.61, VictronConnect ≥ v6.10beta14 erforderlich.
-> Welche Record-Typen dekodiert werden, steht in [`components/victron_ble/victron_ble.h`](components/victron_ble/victron_ble.h)
-> (Enum `VICTRON_BLE_RECORD_TYPE`).
+
+Welche Record-Typen dekodiert werden, steht in [`components/victron_ble/victron_ble.h`](components/victron_ble/victron_ble.h)
+(Enum `VICTRON_BLE_RECORD_TYPE`).
 
 ---
 
@@ -75,7 +83,7 @@ spätere Änderungen stehen im [CHANGELOG](CHANGELOG.md).
 Plug & Play — keine Verkabelung. Ein BLE-fähiger ESP32 im Empfangsbereich der Victron-Geräte
 genügt. Empfehlung: **M5Stack Atom Lite** — kompakt, günstig, ESP-IDF-tauglich, dient
 gleichzeitig als [ESPHome Bluetooth Proxy](https://esphome.io/components/bluetooth_proxy/)
-für weitere BLE-Geräte.
+für weitere BLE-Geräte (nur mit der Home Assistant API).
 
 ---
 
@@ -92,7 +100,7 @@ In der [VictronConnect-App](https://www.victronenergy.com/support-and-downloads/
 |---|---|
 | 1. Gerät verbinden, **Settings** öffnen | <img src="img/VictronApp_00_Settings.png" width="200"> |
 | 2. **Product Info** öffnen | <img src="img/VictronApp_01_ProductInfo.png" width="200"> |
-| 3. **Instant readout via Bluetooth** aktivieren, **SHOW** unter *Encryption data* drücken | <img src="img/VictronApp_03_EncryptionData.png" width="200"> |
+| 3. **Instant readout via Bluetooth** aktivieren, **SHOW** unter *Encryption data* drücken, dort stehen MAC-Adresse und Bind-Key | <img src="img/VictronApp_03_EncryptionData.png" width="200"> |
 
 > **Wichtig:** Solange das Gerät über VictronConnect verbunden ist, sendet es **keine**
 > Advertisements. Nach Auslesen der Daten App schließen / Verbindung trennen.
@@ -107,9 +115,13 @@ In der [VictronConnect-App](https://www.victronenergy.com/support-and-downloads/
 
 ## Beispielkonfiguration
 
-Vollständiges Beispiel: [`victron_ble.yaml`](victron_ble.yaml). Minimal:
+Minimal, mit WLAN und Home Assistant API:
 
 ```yaml
+esphome:
+  name: victron-ble
+  min_version: "2026.11.3"
+
 external_components:
   - source:
       type: git
@@ -120,6 +132,16 @@ esp32:
   board: m5stack-atom
   framework:
     type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+logger:
 
 esp32_ble_tracker:
 
@@ -142,9 +164,18 @@ sensor:
 `secrets.yaml`:
 
 ```yaml
+wifi_ssid: "MeinWLAN"
+wifi_password: "MeinPasswort"
+api_encryption_key: "32-Byte-Base64-Schlüssel"   # openssl rand -base64 32
 smart_shunt_mac_address: "AA:BB:CC:DD:EE:FF"
 smart_shunt_encryption_key: "0123456789abcdef0123456789abcdef"
 ```
+
+Alle Sensoren, Binärsensoren, Textsensoren und Trigger im Überblick zeigt
+[`victron_ble.yaml`](victron_ble.yaml). Die Datei hat kein WLAN und keine API, sie dient zum
+Nachschlagen und Kompilieren.
+
+---
 
 ## Weitere Komponenten
 
@@ -175,6 +206,9 @@ sensor:
 Verfügbar sind `state_of_charge`, `voltage`, `power`, `current`, `ah`, `starter_battery_voltage`,
 `remaining_time` sowie `val2` bis `val4`. Mit `notify: true` (Standard) schickt das Gerät Änderungen
 selbst, dann sind höchstens 7 Sensoren erlaubt. `update_interval` steht standardmäßig auf `2min`.
+
+Für ein Gerät entweder `victron_ble` oder `victron_ble_connect` nutzen: Wie bei der App sendet
+das Gerät während einer Verbindung wahrscheinlich keine Advertisements.
 
 ### `victron_scanner` — MAC-Adresse finden
 
@@ -221,7 +255,7 @@ Siehe [ESPHome Sensor Filters](https://esphome.io/components/sensor/#sensor-filt
 ### Warum kommen keine Daten?
 
 - VictronConnect-App muss vom Gerät getrennt sein (das Gerät schickt sonst keine Advertisements)
-- Bind-Key exakt 32 Zeichen?
+- Bind-Key passt zum Gerät? Mit `logger: level: VERBOSE` erscheint sonst `Incorrect Bindkey`
 - ESP32 in Reichweite? Mit `logger: level: DEBUG` erscheint pro Nachricht `Received … message`
 - `esp32_ble_tracker` aktiviert?
 
@@ -248,6 +282,30 @@ und entfällt mit MQTT. Ein `ota:`-Block mit `encryption: {}` übernimmt den Sch
 
 ---
 
+## Feedback & Tests
+
+Rückmeldungen sind willkommen, vor allem zu Geräten, die hier noch niemand getestet hat. Bitte ein
+[Issue](https://github.com/havanti/esphome-victron/issues) mit Gerätetyp, Firmware und Log öffnen.
+
+---
+
 ## Lizenz
 
-GPL-3.0 — siehe [LICENSE](LICENSE). Original-Lizenz von Fabian Schmidt übernommen.
+Dieses Projekt steht unter der GPL-3.0, siehe [LICENSE](LICENSE). Es ist ein Fork von
+[esphome-victron_ble](https://github.com/Fabian-Schmidt/esphome-victron_ble) von Fabian Schmidt
+(ebenfalls GPL-3.0) und wird seit April 2026 von havanti verändert. Die Änderungen stehen im
+[CHANGELOG](CHANGELOG.md).
+
+## Markenhinweis
+
+Victron Energy ist eine Marke der Victron Energy B.V. Dieses Projekt ist eine unabhängige
+Open-Source-Initiative, steht in keiner Verbindung zu Victron Energy und wird von Victron Energy
+weder empfohlen noch unterstützt. Der Name „Victron“ dient hier ausschließlich der technischen
+Identifikation und Kompatibilitätsbeschreibung.
+
+## Haftungsausschluss
+
+Die Nutzung erfolgt auf eigene Gefahr. Diese Software wird „wie besehen“ ohne jegliche
+Gewährleistung bereitgestellt. Die Autor(en) übernehmen keine Haftung für Schäden an Batterien,
+Ladetechnik, Fahrzeugen oder sonstigem Eigentum, die durch Nutzung, Fehlkonfiguration oder
+Software-Fehler entstehen.
