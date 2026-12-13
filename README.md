@@ -74,7 +74,7 @@ Automation-Hooks aus dem Original sind erhalten.
 
 Plug & Play — keine Verkabelung. Ein BLE-fähiger ESP32 im Empfangsbereich der Victron-Geräte
 genügt. Empfehlung: **M5Stack Atom Lite** — kompakt, günstig, ESP-IDF-tauglich, dient
-gleichzeitig als [ESPHome Bluetooth Proxy](https://esphome.io/components/bluetooth_proxy.html)
+gleichzeitig als [ESPHome Bluetooth Proxy](https://esphome.io/components/bluetooth_proxy/)
 für weitere BLE-Geräte.
 
 ---
@@ -187,6 +187,27 @@ Siehe [ESPHome Sensor Filters](https://esphome.io/components/sensor/index.html#s
 - Bind-Key exakt 32 Zeichen?
 - ESP32 in Reichweite (RSSI in Logs prüfen, `logger: level: DEBUG`)
 - `esp32_ble_tracker` aktiviert?
+
+### Geht das auch über MQTT statt der Home-Assistant-API?
+
+Ja. Die Komponenten enthalten keinen API-Code, statt `api:` reicht ein `mqtt:`-Block,
+Home Assistant legt die Sensoren dann über die MQTT-Discovery an. Fehlt ein Wert, melden
+die Sensoren `NAN`, deshalb `publish_nan_as_none: true` setzen, sonst kommt in Home
+Assistant der Text „nan“ an:
+
+```yaml
+mqtt:
+  broker: !secret mqtt_broker
+  username: !secret mqtt_username
+  password: !secret mqtt_password
+  discovery: true
+  publish_nan_as_none: true
+  reboot_timeout: 0s   # ohne Broker nicht alle 15 Minuten neu starten
+```
+
+Der [Bluetooth Proxy](https://esphome.io/components/bluetooth_proxy/) braucht die API
+und entfällt mit MQTT. Ein `ota:`-Block mit `encryption: {}` übernimmt den Schlüssel von
+`api:`, ohne API braucht er einen eigenen `key:`.
 
 ---
 
