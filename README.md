@@ -9,7 +9,7 @@
 
 **Why guess battery when ESP32 read Victron for you?**
 
-[![Stars](https://img.shields.io/github/stars/havanti/esphome-victron?style=flat-square&color=yellow)](https://github.com/havanti/esphome-victron) [![ESPHome](https://img.shields.io/badge/ESPHome-%E2%89%A52026.11.3-blue?style=flat-square)](https://esphome.io) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/havanti/esphome-victron?style=flat-square&color=yellow)](https://github.com/havanti/esphome-victron) [![ESPHome](https://img.shields.io/badge/ESPHome-%E2%89%A52026.12.1-blue?style=flat-square)](https://esphome.io) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](LICENSE)
 
 [Geräte](#unterstützte-geräte) • [Schnellstart](#schnellstart) • [Bind-Keys](#bind-keys-auslesen) • [Beispiel](#beispielkonfiguration) • [GATT & Scanner](#weitere-komponenten) • [MQTT](#geht-das-auch-über-mqtt-statt-der-home-assistant-api) • [FAQ](#faq) • [Changelog](CHANGELOG.md)
 
@@ -120,7 +120,7 @@ Minimal, mit WLAN und Home Assistant API:
 ```yaml
 esphome:
   name: victron-ble
-  min_version: "2026.11.3"
+  min_version: "2026.12.1"
 
 external_components:
   - source:
@@ -221,7 +221,7 @@ SmartShunt 500A/50mV mit Namen und MAC-Adresse. Andere Modelle erkennt der Scann
 
 - **ESP32** (Classic, S3, C3 oder C6 — alles mit Bluetooth LE)
 - **Framework:** ESP-IDF (Arduino wird abgewiesen)
-- **ESPHome** ≥ 2026.11.3
+- **ESPHome** ≥ 2026.12.1
 - **VictronConnect-App** ≥ 5.93 zum Auslesen der Bind-Keys
 
 ---
